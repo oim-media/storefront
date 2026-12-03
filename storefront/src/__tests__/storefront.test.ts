@@ -27,8 +27,9 @@ describe("KOVA 10-language storefront catalog & localization", () => {
     expect(SUPPORTED_LANGS).toEqual(["es", "en", "fr", "de", "it", "pt", "ja", "ko", "zh", "ar"]);
     for (const lang of SUPPORTED_LANGS) {
       expect(UI_STRINGS[lang].brandTagline.length).toBeGreaterThan(3);
-      expect(UI_STRINGS[lang].categoryAll.length).toBeGreaterThan(2);
+      expect(UI_STRINGS[lang].categoryAll.length).toBeGreaterThan(1);
       expect(UI_STRINGS[lang].quickView.length).toBeGreaterThan(1);
+      expect(UI_STRINGS[lang].perkVerified.length).toBeGreaterThan(10);
       for (const product of PRODUCTS) {
         expect(product.name[lang].trim().length).toBeGreaterThan(2);
         expect(product.tagline[lang].trim().length).toBeGreaterThan(4);

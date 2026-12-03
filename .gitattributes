@@ -1,0 +1,4 @@
+# Player bundles are pinned by SRI hashes; any line-ending conversion breaks them.
+storefront/public/player/** binary
+*.woff2 binary
+*.png binary

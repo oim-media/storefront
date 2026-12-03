@@ -47,13 +47,21 @@ interface AppState {
 }
 
 const FREE_SHIPPING_THRESHOLD = 120;
+const PROMO_AFTER = 8;
+const CATEGORIES: readonly CategoryId[] = [
+  "all",
+  "audio-tech",
+  "home-lighting",
+  "coffee-pantry",
+  "carry-travel",
+  "wellness-objects",
+];
 const PRICE_BY_ID: Record<string, number> = Object.fromEntries(
   PRODUCTS.map((p) => [p.id, p.priceUsd]),
 );
 
-const initialLang = detectInitialLang();
 const state: AppState = {
-  lang: initialLang,
+  lang: detectInitialLang(),
   category: "all",
   query: "",
   theme: "light",
@@ -63,6 +71,9 @@ const state: AppState = {
   cartOpen: false,
   checkoutDoneCount: null,
 };
+
+// Element that had focus before a dialog opened, restored on close.
+let lastFocus: HTMLElement | null = null;
 
 function detectInitialLang(): LangCode {
   const param = new URLSearchParams(window.location.search).get("lang");
@@ -102,18 +113,12 @@ function getCategoryLabel(cat: CategoryId, lang: LangCode): string {
   }
 }
 
-function renderShell(): void {
-  const root = document.getElementById("app");
-  if (!root) return;
-
+function renderCardHtml(p: StorefrontProduct): string {
   const t = UI_STRINGS[state.lang];
-  const heroSplitIndex = 8;
-  const topProducts = PRODUCTS.slice(0, heroSplitIndex);
-  const bottomProducts = PRODUCTS.slice(heroSplitIndex);
-
-  const renderCardHtml = (p: StorefrontProduct) => `
+  const name = escapeHtml(p.name[state.lang]);
+  return `
     <article class="product-card" data-product-id="${p.id}">
-      <div class="card-media" data-inspect-id="${p.id}" title="${escapeHtml(p.name[state.lang])}">
+      <div class="card-media" data-inspect-id="${p.id}">
         <oim-player
           data-oim-gallery="true"
           data-player-id="${p.id}"
@@ -121,135 +126,99 @@ function renderShell(): void {
           lang="${state.lang}"
           fit="contain"
           poster="auto"
-          alt="${escapeHtml(p.name[state.lang])}"
+          alt="${name}"
         ></oim-player>
       </div>
-      <div class="card-actions">
-        <span class="card-price" data-card-price="${p.id}">${escapeHtml(formatUsdPrice(p.priceUsd, state.lang))}</span>
-        <div class="card-btn-group">
-          <button type="button" class="btn-secondary" data-inspect-btn="${p.id}" aria-label="${escapeHtml(t.quickView)} ${escapeHtml(p.name[state.lang])}">
-            ${ICONS.eye(15)}
-            <span data-i18n-quick-view>${escapeHtml(t.quickView)}</span>
-          </button>
-          <button type="button" class="btn-primary" data-add-btn="${p.id}">
-            ${ICONS.bag(15)}
+      <div class="card-info">
+        <h3 class="card-name">
+          <button type="button" class="card-link" data-inspect-btn="${p.id}" data-card-name="${p.id}">${name}</button>
+        </h3>
+        <p class="card-tagline" data-card-tagline="${p.id}">${escapeHtml(p.tagline[state.lang])}</p>
+        <div class="card-buy">
+          <span class="card-price" data-card-price="${p.id}">${escapeHtml(formatUsdPrice(p.priceUsd, state.lang))}</span>
+          <button type="button" class="btn-add" data-add-btn="${p.id}" aria-describedby="name-${p.id}">
+            ${ICONS.plus(14)}
             <span data-add-label="${p.id}">${escapeHtml(t.addToCart)}</span>
           </button>
+          <span class="sr-only" id="name-${p.id}" data-card-sr-name="${p.id}">${name}</span>
         </div>
       </div>
     </article>
   `;
+}
+
+function renderShell(): void {
+  const root = document.getElementById("app");
+  if (!root) return;
+
+  const t = UI_STRINGS[state.lang];
+  const catButtons = (cls: string) =>
+    CATEGORIES.map(
+      (cat) => `
+        <button type="button" class="${cls}" data-category="${cat}" aria-pressed="${cat === state.category}">
+          <span data-cat-label="${cat}">${escapeHtml(getCategoryLabel(cat, state.lang))}</span>
+        </button>`,
+    ).join("");
 
   root.innerHTML = `
+    <div class="announce"><span id="ui-announce">${escapeHtml(t.announce)}</span></div>
+
     <header class="site-header">
       <div class="container header-inner">
-        <a href="#top" class="brand">
-          <span class="brand-mark">KV</span>
-          <div>
-            <span class="brand-name">KOVA</span>
-            <span class="brand-tagline" id="ui-brand-tagline">${escapeHtml(t.brandTagline)}</span>
-          </div>
-        </a>
+        <a href="#top" class="brand" aria-label="KOVA">KOVA</a>
 
-        <div class="header-controls">
-          <div class="search-box">
-            <span class="search-icon">${ICONS.search(15)}</span>
-            <label for="search-input" class="sr-only">Search</label>
-            <input
-              id="search-input"
-              class="search-input"
-              type="search"
-              placeholder="${escapeHtml(t.searchPlaceholder)}"
-              value="${escapeHtml(state.query)}"
-            />
-          </div>
+        <div class="search-box">
+          <span class="search-icon">${ICONS.search(16)}</span>
+          <label for="search-input" class="sr-only">${escapeHtml(t.searchPlaceholder)}</label>
+          <input id="search-input" class="search-input" type="search" autocomplete="off"
+            placeholder="${escapeHtml(t.searchPlaceholder)}" value="${escapeHtml(state.query)}" />
+        </div>
 
+        <div class="header-tools">
           <div class="lang-select-wrap">
-            <span class="lang-select-icon">${ICONS.globe(15)}</span>
-            <label for="lang-select" class="sr-only">Language</label>
-            <select id="lang-select" class="lang-select" aria-label="Language selector">
-              ${SUPPORTED_LANGS.map((code) => {
-                const meta = LANG_META[code];
-                return `<option value="${code}" ${code === state.lang ? "selected" : ""}>${escapeHtml(meta.nativeLabel)}</option>`;
-              }).join("")}
+            ${ICONS.globe(15)}
+            <select id="lang-select" class="lang-select" aria-label="Language">
+              ${SUPPORTED_LANGS.map(
+                (code) =>
+                  `<option value="${code}" ${code === state.lang ? "selected" : ""}>${escapeHtml(LANG_META[code].nativeLabel)}</option>`,
+              ).join("")}
             </select>
           </div>
-
-          <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle color theme">
-            <span id="ui-theme-icon">${state.theme === "dark" ? ICONS.sun(15) : ICONS.moon(15)}</span>
-            <span id="ui-theme-label">${escapeHtml(t.themeLabel)}</span>
+          <button type="button" id="theme-toggle" class="icon-btn" aria-label="${escapeHtml(t.themeLabel)}">
+            <span id="ui-theme-icon">${ICONS.moon(18)}</span>
           </button>
-
-          <button type="button" id="cart-open-btn" class="icon-btn cart-btn">
-            ${ICONS.bag(16)}
-            <span id="ui-cart-label">${escapeHtml(t.cartLabel)}</span>
-            <span class="cart-badge" id="ui-cart-badge">0</span>
+          <button type="button" id="cart-open-btn" class="icon-btn cart-btn" aria-haspopup="dialog">
+            ${ICONS.bag(19)}
+            <span class="sr-only" id="ui-cart-label">${escapeHtml(t.cartLabel)}</span>
+            <span class="cart-badge" id="ui-cart-badge" data-count="0">0</span>
           </button>
         </div>
       </div>
+      <nav class="container cat-nav" aria-label="Categories">${catButtons("cat-link")}</nav>
     </header>
 
-    <main id="top" class="container">
-      <section class="hero-section">
-        <div class="oim-banner-frame hero">
-          <oim-player
-            id="hero-player"
-            data-oim-gallery="true"
-            src="${BANNERS.hero.oimSrc}"
-            lang="${state.lang}"
-            fit="contain"
-            poster="auto"
-            alt="${BANNERS.hero.alt}"
-          ></oim-player>
-          <a href="#catalog-start" class="hero-floating-jump">
-            <span id="ui-hero-jump">${escapeHtml(t.heroJumpBtn)}</span>
-            ${ICONS.arrowDown(15)}
-          </a>
-        </div>
+    <main id="top">
+      <section class="container hero" aria-label="KOVA">
+        <oim-player
+          id="hero-player"
+          data-oim-gallery="true"
+          src="${BANNERS.hero.oimSrc}"
+          lang="${state.lang}"
+          fit="contain"
+          poster="auto"
+          alt="${BANNERS.hero.alt}"
+        ></oim-player>
       </section>
 
-      <section id="catalog-start" aria-label="Catalog">
-        <div class="catalog-toolbar">
-          <div class="category-pills" role="group" aria-label="Product categories">
-            <button type="button" class="category-pill" data-category="all" aria-pressed="true">
-              ${ICONS.grid(15)}
-              <span id="cat-all">${escapeHtml(t.categoryAll)}</span>
-            </button>
-            <button type="button" class="category-pill" data-category="audio-tech" aria-pressed="false">
-              ${ICONS.headphones(15)}
-              <span id="cat-audio-tech">${escapeHtml(t.categoryAudioTech)}</span>
-            </button>
-            <button type="button" class="category-pill" data-category="home-lighting" aria-pressed="false">
-              ${ICONS.lamp(15)}
-              <span id="cat-home-lighting">${escapeHtml(t.categoryHomeLighting)}</span>
-            </button>
-            <button type="button" class="category-pill" data-category="coffee-pantry" aria-pressed="false">
-              ${ICONS.coffee(15)}
-              <span id="cat-coffee-pantry">${escapeHtml(t.categoryCoffeePantry)}</span>
-            </button>
-            <button type="button" class="category-pill" data-category="carry-travel" aria-pressed="false">
-              ${ICONS.briefcase(15)}
-              <span id="cat-carry-travel">${escapeHtml(t.categoryCarryTravel)}</span>
-            </button>
-            <button type="button" class="category-pill" data-category="wellness-objects" aria-pressed="false">
-              ${ICONS.sparkles(15)}
-              <span id="cat-wellness-objects">${escapeHtml(t.categoryWellnessObjects)}</span>
-            </button>
-          </div>
-          <span class="results-label" id="ui-results-label">${escapeHtml(t.resultsCount.replace("{n}", "20"))}</span>
+      <section id="catalog" class="container catalog" aria-labelledby="ui-shop-heading">
+        <div class="catalog-head">
+          <h1 id="ui-shop-heading">${escapeHtml(t.shopHeading)}</h1>
+          <span class="results-label" id="ui-results-label" aria-live="polite"></span>
         </div>
 
-        <div class="product-grid" id="grid-top">
-          ${topProducts.map(renderCardHtml).join("")}
-        </div>
-
-        <div class="empty-state" id="empty-state">
-          <p id="ui-empty-text">${escapeHtml(t.emptyResults)}</p>
-          <button type="button" class="btn-primary" id="clear-filters-btn">${escapeHtml(t.clearFilters)}</button>
-        </div>
-
-        <div class="promo-divider">
-          <div class="oim-banner-frame promo">
+        <div class="product-grid" id="product-grid">
+          ${PRODUCTS.slice(0, PROMO_AFTER).map(renderCardHtml).join("")}
+          <div class="promo" id="promo-slot">
             <oim-player
               id="promo-player"
               data-oim-gallery="true"
@@ -260,86 +229,103 @@ function renderShell(): void {
               alt="${BANNERS.promo.alt}"
             ></oim-player>
           </div>
+          ${PRODUCTS.slice(PROMO_AFTER).map(renderCardHtml).join("")}
         </div>
 
-        <div class="product-grid" id="grid-bottom">
-          ${bottomProducts.map(renderCardHtml).join("")}
+        <div class="empty-state" id="empty-state">
+          <p id="ui-empty-text">${escapeHtml(t.emptyResults)}</p>
+          <button type="button" class="btn-ghost" id="clear-filters-btn">${escapeHtml(t.clearFilters)}</button>
         </div>
       </section>
 
-      <footer class="site-footer">
-        <div id="ui-footer-summary">${escapeHtml(t.footerSummary)}</div>
-        <div id="ui-footer-disclaimer">${escapeHtml(t.footerDisclaimer)}</div>
-      </footer>
+      <section class="container trust" aria-label="${escapeHtml(t.footerCare)}">
+        <div class="trust-item">${ICONS.truck(20)}<span id="ui-trust-shipping">${escapeHtml(t.perkShipping)}</span></div>
+        <div class="trust-item">${ICONS.shield(20)}<span id="ui-trust-warranty">${escapeHtml(t.perkWarranty)}</span></div>
+        <div class="trust-item">${ICONS.lock(20)}<span id="ui-trust-secure">${escapeHtml(t.perkSecure)}</span></div>
+      </section>
     </main>
 
-    <!-- Retail Quick View Modal -->
-    <div class="modal-backdrop" id="inspect-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
-      <div class="modal-dialog">
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <span class="brand">KOVA</span>
+          <p id="ui-brand-tagline">${escapeHtml(t.brandTagline)}</p>
+        </div>
+        <div>
+          <h2 class="footer-h" id="ui-footer-shop">${escapeHtml(t.footerShop)}</h2>
+          <div class="footer-links">${catButtons("footer-link")}</div>
+        </div>
+        <div>
+          <h2 class="footer-h" id="ui-footer-care">${escapeHtml(t.footerCare)}</h2>
+          <ul class="footer-list">
+            <li id="ui-footer-shipping">${escapeHtml(t.perkShipping)}</li>
+            <li id="ui-footer-warranty">${escapeHtml(t.perkWarranty)}</li>
+            <li id="ui-footer-secure">${escapeHtml(t.perkSecure)}</li>
+          </ul>
+        </div>
+      </div>
+      <div class="container footer-base">
+        <p class="verified-note">${ICONS.shield(14)}<span id="ui-footer-verified">${escapeHtml(t.perkVerified)}</span></p>
+        <p id="ui-footer-summary">${escapeHtml(t.footerSummary)}</p>
+        <p id="ui-footer-disclaimer">${escapeHtml(t.footerDisclaimer)}</p>
+      </div>
+    </footer>
+
+    <div class="modal-backdrop" id="inspect-modal" data-open="false">
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
         <div class="modal-preview" id="modal-player-host"></div>
         <div class="modal-details">
-          <div class="modal-header">
-            <div>
-              <div class="modal-kicker" id="modal-product-category"></div>
-              <h2 class="modal-title" id="modal-product-title"></h2>
-            </div>
-            <button type="button" class="btn-secondary" id="modal-close-btn" aria-label="${escapeHtml(t.closeLabel)}">
-              ${ICONS.x(16)}
-            </button>
-          </div>
-          <p id="modal-product-tagline" style="margin:0;color:var(--text-muted);font-size:0.95rem"></p>
-          <div style="font-size:1.35rem;font-weight:800" id="modal-product-price"></div>
-
-          <div class="modal-perks">
-            <div class="perk-row">
-              ${ICONS.truck(16)}
-              <span id="ui-modal-shipping">${escapeHtml(t.perkShipping)}</span>
-            </div>
-            <div class="perk-row">
-              ${ICONS.shield(16)}
-              <span id="ui-modal-warranty">${escapeHtml(t.perkWarranty)}</span>
-            </div>
-          </div>
+          <button type="button" class="icon-btn modal-close" id="modal-close-btn" aria-label="${escapeHtml(t.closeLabel)}">
+            ${ICONS.x(18)}
+          </button>
+          <p class="modal-crumb" id="modal-product-category"></p>
+          <h2 class="modal-title" id="modal-product-title"></h2>
+          <p class="modal-price" id="modal-product-price"></p>
+          <p class="modal-tagline" id="modal-product-tagline"></p>
 
           <div class="modal-buy-bar">
-            <div class="qty-controls" aria-label="${escapeHtml(t.quantityLabel)}">
-              <button type="button" class="qty-btn" id="modal-qty-dec" aria-label="Decrease">${ICONS.minus(14)}</button>
-              <span class="mono" id="modal-qty-val">1</span>
-              <button type="button" class="qty-btn" id="modal-qty-inc" aria-label="Increase">${ICONS.plus(14)}</button>
+            <div class="qty-controls" role="group" aria-label="${escapeHtml(t.quantityLabel)}">
+              <button type="button" class="qty-btn" id="modal-qty-dec" aria-label="−">${ICONS.minus(14)}</button>
+              <span class="qty-val" id="modal-qty-val" aria-live="polite">1</span>
+              <button type="button" class="qty-btn" id="modal-qty-inc" aria-label="+">${ICONS.plus(14)}</button>
             </div>
-            <button type="button" class="btn-primary" id="modal-add-cart-btn" style="flex:1;padding:11px 18px;font-size:0.88rem">
-              ${ICONS.bag(16)}
+            <button type="button" class="btn-primary" id="modal-add-cart-btn">
               <span id="ui-modal-add-label">${escapeHtml(t.addToBag)}</span>
             </button>
           </div>
+
+          <ul class="modal-perks">
+            <li>${ICONS.truck(16)}<span id="ui-modal-shipping">${escapeHtml(t.perkShipping)}</span></li>
+            <li>${ICONS.shield(16)}<span id="ui-modal-warranty">${escapeHtml(t.perkWarranty)}</span></li>
+          </ul>
+          <p class="modal-meta"><bdi id="modal-product-sku"></bdi> · <span id="ui-modal-verified">${escapeHtml(t.perkVerified)}</span></p>
         </div>
       </div>
     </div>
 
-    <!-- Slide-Over Cart Drawer -->
-    <div class="drawer-backdrop" id="cart-drawer" data-open="false" role="dialog" aria-modal="true" aria-labelledby="ui-cart-title">
-      <div class="drawer-panel">
+    <div class="drawer-backdrop" id="cart-drawer" data-open="false">
+      <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="ui-cart-title">
         <div class="drawer-header">
-          <h2 style="margin:0;font-size:1.15rem" id="ui-cart-title">${escapeHtml(t.cartTitle)}</h2>
-          <button type="button" class="btn-secondary" id="cart-close-btn" aria-label="${escapeHtml(t.closeLabel)}">
-            ${ICONS.x(16)}
+          <h2 id="ui-cart-title">${escapeHtml(t.cartTitle)}</h2>
+          <button type="button" class="icon-btn" id="cart-close-btn" aria-label="${escapeHtml(t.closeLabel)}">
+            ${ICONS.x(18)}
           </button>
+        </div>
+        <div class="shipping-meter">
+          <span id="cart-shipping-bar"></span>
+          <div class="meter" aria-hidden="true"><div class="meter-fill" id="cart-meter-fill"></div></div>
         </div>
         <div class="drawer-items" id="cart-items-list"></div>
         <div class="drawer-footer">
-          <div class="shipping-bar">
-            ${ICONS.truck(16)}
-            <span id="cart-shipping-bar"></span>
-          </div>
-          <div class="checkout-notice" id="cart-checkout-notice" style="display:none"></div>
-          <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.05rem">
+          <div class="checkout-notice" id="cart-checkout-notice" role="status" hidden></div>
+          <div class="subtotal-row">
             <span id="ui-cart-subtotal-label">${escapeHtml(t.cartSubtotal)}</span>
             <span id="cart-subtotal-val"></span>
           </div>
-          <button type="button" class="btn-primary" id="cart-checkout-btn" style="padding:12px;font-size:0.9rem">
+          <button type="button" class="btn-primary" id="cart-checkout-btn">
             <span id="ui-cart-checkout-label">${escapeHtml(t.cartCheckout)}</span>
-            ${ICONS.arrowRight(16)}
           </button>
+          <p class="secure-line">${ICONS.lock(13)}<span id="ui-cart-secure">${escapeHtml(t.perkSecure)}</span></p>
         </div>
       </div>
     </div>
@@ -359,6 +345,11 @@ function switchLanguage(nextLang: LangCode): void {
       player.setLang(nextLang);
     }
   }
+  const modalPlayer = document.getElementById("modal-oim-player") as OimPlayerEl | null;
+  if (modalPlayer) {
+    modalPlayer.setAttribute("lang", nextLang);
+    modalPlayer.setLang?.(nextLang);
+  }
 
   refreshLocalizedUi();
 }
@@ -370,42 +361,60 @@ function refreshLocalizedUi(): void {
     if (el) el.textContent = value;
   };
 
-  setText("ui-brand-tagline", t.brandTagline);
-  setText("ui-cart-label", t.cartLabel);
-  setText("ui-theme-label", t.themeLabel);
-  setText("cat-all", t.categoryAll);
-  setText("cat-audio-tech", t.categoryAudioTech);
-  setText("cat-home-lighting", t.categoryHomeLighting);
-  setText("cat-coffee-pantry", t.categoryCoffeePantry);
-  setText("cat-carry-travel", t.categoryCarryTravel);
-  setText("cat-wellness-objects", t.categoryWellnessObjects);
-  setText("ui-empty-text", t.emptyResults);
-  setText("clear-filters-btn", t.clearFilters);
-  setText("ui-modal-shipping", t.perkShipping);
-  setText("ui-modal-warranty", t.perkWarranty);
-  setText("ui-modal-add-label", t.addToBag);
-  setText("ui-cart-title", t.cartTitle);
-  setText("ui-cart-subtotal-label", t.cartSubtotal);
-  setText("ui-cart-checkout-label", t.cartCheckout);
-  setText("ui-footer-summary", t.footerSummary);
-  setText("ui-footer-disclaimer", t.footerDisclaimer);
-  setText("ui-hero-jump", t.heroJumpBtn);
+  const byId: Record<string, string> = {
+    "ui-announce": t.announce,
+    "ui-brand-tagline": t.brandTagline,
+    "ui-cart-label": t.cartLabel,
+    "ui-shop-heading": t.shopHeading,
+    "ui-empty-text": t.emptyResults,
+    "clear-filters-btn": t.clearFilters,
+    "ui-trust-shipping": t.perkShipping,
+    "ui-trust-warranty": t.perkWarranty,
+    "ui-trust-secure": t.perkSecure,
+    "ui-footer-shop": t.footerShop,
+    "ui-footer-care": t.footerCare,
+    "ui-footer-shipping": t.perkShipping,
+    "ui-footer-warranty": t.perkWarranty,
+    "ui-footer-secure": t.perkSecure,
+    "ui-footer-verified": t.perkVerified,
+    "ui-footer-summary": t.footerSummary,
+    "ui-footer-disclaimer": t.footerDisclaimer,
+    "ui-modal-shipping": t.perkShipping,
+    "ui-modal-warranty": t.perkWarranty,
+    "ui-modal-verified": t.perkVerified,
+    "ui-modal-add-label": t.addToBag,
+    "ui-cart-title": t.cartTitle,
+    "ui-cart-subtotal-label": t.cartSubtotal,
+    "ui-cart-checkout-label": t.cartCheckout,
+    "ui-cart-secure": t.perkSecure,
+  };
+  for (const [id, value] of Object.entries(byId)) setText(id, value);
 
   const searchInput = document.getElementById("search-input") as HTMLInputElement | null;
   if (searchInput) searchInput.placeholder = t.searchPlaceholder;
+  document.querySelector("label[for='search-input']")!.textContent = t.searchPlaceholder;
+  document.getElementById("theme-toggle")?.setAttribute("aria-label", t.themeLabel);
+  for (const id of ["modal-close-btn", "cart-close-btn"]) {
+    document.getElementById(id)?.setAttribute("aria-label", t.closeLabel);
+  }
 
   const langSelect = document.getElementById("lang-select") as HTMLSelectElement | null;
   if (langSelect) langSelect.value = state.lang;
 
-  document.querySelectorAll("[data-i18n-quick-view]").forEach((el) => {
-    el.textContent = t.quickView;
+  document.querySelectorAll<HTMLElement>("[data-cat-label]").forEach((el) => {
+    el.textContent = getCategoryLabel(el.dataset.catLabel as CategoryId, state.lang);
   });
 
   for (const p of PRODUCTS) {
-    const priceEl = document.querySelector(`[data-card-price="${p.id}"]`);
-    if (priceEl) priceEl.textContent = formatUsdPrice(p.priceUsd, state.lang);
-    const addLabelEl = document.querySelector(`[data-add-label="${p.id}"]`);
-    if (addLabelEl) addLabelEl.textContent = t.addToCart;
+    const set = (sel: string, value: string) =>
+      document.querySelectorAll(sel).forEach((el) => (el.textContent = value));
+    set(`[data-card-price="${p.id}"]`, formatUsdPrice(p.priceUsd, state.lang));
+    set(`[data-add-label="${p.id}"]`, t.addToCart);
+    set(`[data-card-name="${p.id}"], [data-card-sr-name="${p.id}"]`, p.name[state.lang]);
+    set(`[data-card-tagline="${p.id}"]`, p.tagline[state.lang]);
+    document
+      .querySelector(`[data-player-id="${p.id}"]`)
+      ?.setAttribute("alt", p.name[state.lang]);
   }
 
   if (state.inspectProductId) {
@@ -426,6 +435,10 @@ function applyFilters(): void {
     card.classList.toggle("is-hidden", !matches.has(id));
   });
 
+  // The promo belongs to the unfiltered browse view only.
+  const filtered = state.category !== "all" || state.query.trim() !== "";
+  document.getElementById("promo-slot")?.classList.toggle("is-hidden", filtered);
+
   document.querySelectorAll<HTMLButtonElement>("[data-category]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.category === state.category));
   });
@@ -438,12 +451,18 @@ function applyFilters(): void {
   if (emptyEl) emptyEl.classList.toggle("is-visible", matches.size === 0);
 }
 
+function lockScroll(lock: boolean): void {
+  document.documentElement.classList.toggle("is-locked", lock);
+}
+
 function openInspectModal(productId: string): void {
   const product = PRODUCTS.find((p) => p.id === productId);
   if (!product) return;
+  lastFocus = document.activeElement as HTMLElement | null;
   state.inspectProductId = productId;
   state.modalQty = 1;
 
+  // Pause the gallery behind the dialog.
   for (const player of getAllGalleryPlayers()) {
     player.setAttribute("disable-animations", "");
   }
@@ -463,33 +482,36 @@ function openInspectModal(productId: string): void {
   }
 
   updateModalContent(product);
-  const modal = document.getElementById("inspect-modal");
-  if (modal) modal.setAttribute("data-open", "true");
+  document.getElementById("inspect-modal")?.setAttribute("data-open", "true");
+  lockScroll(true);
+  document.getElementById("modal-close-btn")?.focus();
 }
 
 function updateModalContent(product: StorefrontProduct): void {
-  const catEl = document.getElementById("modal-product-category");
-  if (catEl) catEl.textContent = getCategoryLabel(product.category, state.lang);
-  const titleEl = document.getElementById("modal-product-title");
-  if (titleEl) titleEl.textContent = product.name[state.lang];
-  const tagEl = document.getElementById("modal-product-tagline");
-  if (tagEl) tagEl.textContent = product.tagline[state.lang];
-  const priceEl = document.getElementById("modal-product-price");
-  if (priceEl) priceEl.textContent = formatUsdPrice(product.priceUsd, state.lang);
-  const qtyEl = document.getElementById("modal-qty-val");
-  if (qtyEl) qtyEl.textContent = String(state.modalQty);
+  const set = (id: string, value: string) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  };
+  set("modal-product-category", getCategoryLabel(product.category, state.lang));
+  set("modal-product-title", product.name[state.lang]);
+  set("modal-product-tagline", product.tagline[state.lang]);
+  set("modal-product-price", formatUsdPrice(product.priceUsd, state.lang));
+  set("modal-product-sku", product.sku);
+  set("modal-qty-val", String(state.modalQty));
 }
 
 function closeInspectModal(): void {
+  if (!state.inspectProductId) return;
   state.inspectProductId = null;
-  const modal = document.getElementById("inspect-modal");
-  if (modal) modal.setAttribute("data-open", "false");
+  document.getElementById("inspect-modal")?.setAttribute("data-open", "false");
   const host = document.getElementById("modal-player-host");
   if (host) host.innerHTML = "";
 
   for (const player of getAllGalleryPlayers()) {
     player.removeAttribute("disable-animations");
   }
+  lockScroll(state.cartOpen);
+  lastFocus?.focus();
 }
 
 function renderCart(): void {
@@ -498,31 +520,34 @@ function renderCart(): void {
   const subtotal = getCartSubtotal(state.cart, PRICE_BY_ID);
 
   const badge = document.getElementById("ui-cart-badge");
-  if (badge) badge.textContent = String(count);
+  if (badge) {
+    badge.textContent = String(count);
+    badge.dataset.count = String(count);
+  }
 
   const itemsList = document.getElementById("cart-items-list");
   if (itemsList) {
     if (state.cart.length === 0) {
-      itemsList.innerHTML = `<p style="color:var(--text-muted);font-size:0.9rem">${escapeHtml(t.cartEmpty)}</p>`;
+      itemsList.innerHTML = `<p class="cart-empty">${escapeHtml(t.cartEmpty)}</p>`;
     } else {
       itemsList.innerHTML = state.cart
         .map((item) => {
           const product = PRODUCTS.find((p) => p.id === item.id);
           if (!product) return "";
+          const name = escapeHtml(product.name[state.lang]);
           return `
             <div class="cart-row">
-              <div>
-                <div style="font-weight:700;font-size:0.9rem">${escapeHtml(product.name[state.lang])}</div>
-                <div style="font-size:0.78rem;color:var(--text-muted)">
-                  ${escapeHtml(formatUsdPrice(product.priceUsd, state.lang))} × ${item.quantity}
-                </div>
+              <div class="cart-row-main">
+                <span class="cart-row-name">${name}</span>
+                <span class="cart-row-sku"><bdi>${product.sku}</bdi> · ${escapeHtml(formatUsdPrice(product.priceUsd, state.lang))}</span>
               </div>
-              <div class="qty-controls">
-                <button type="button" class="qty-btn" data-cart-dec="${product.id}" aria-label="Decrease">${ICONS.minus(13)}</button>
-                <span class="mono">${item.quantity}</span>
-                <button type="button" class="qty-btn" data-cart-inc="${product.id}" aria-label="Increase">${ICONS.plus(13)}</button>
-                <button type="button" class="qty-btn" data-cart-rm="${product.id}" aria-label="${escapeHtml(t.cartRemove)}">${ICONS.trash(13)}</button>
+              <span class="cart-row-total">${escapeHtml(formatUsdPrice(product.priceUsd * item.quantity, state.lang))}</span>
+              <div class="qty-controls small" role="group" aria-label="${escapeHtml(t.quantityLabel)} ${name}">
+                <button type="button" class="qty-btn" data-cart-dec="${product.id}" aria-label="−">${ICONS.minus(13)}</button>
+                <span class="qty-val">${item.quantity}</span>
+                <button type="button" class="qty-btn" data-cart-inc="${product.id}" aria-label="+">${ICONS.plus(13)}</button>
               </div>
+              <button type="button" class="text-btn" data-cart-rm="${product.id}">${escapeHtml(t.cartRemove)}</button>
             </div>
           `;
         })
@@ -540,25 +565,39 @@ function renderCart(): void {
             formatUsdPrice(FREE_SHIPPING_THRESHOLD - subtotal, state.lang),
           );
   }
+  const fill = document.getElementById("cart-meter-fill");
+  if (fill) fill.style.inlineSize = `${Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100)}%`;
 
   const subtotalEl = document.getElementById("cart-subtotal-val");
   if (subtotalEl) subtotalEl.textContent = formatUsdPrice(subtotal, state.lang);
 
+  const checkoutBtn = document.getElementById("cart-checkout-btn") as HTMLButtonElement | null;
+  if (checkoutBtn) checkoutBtn.disabled = count === 0;
+
   const noticeEl = document.getElementById("cart-checkout-notice");
   if (noticeEl) {
+    noticeEl.hidden = state.checkoutDoneCount === null;
     if (state.checkoutDoneCount !== null) {
-      noticeEl.style.display = "block";
       noticeEl.textContent = t.cartCheckoutSuccess.replace("{count}", String(state.checkoutDoneCount));
-    } else {
-      noticeEl.style.display = "none";
     }
   }
 }
 
+function bumpBadge(): void {
+  const badge = document.getElementById("ui-cart-badge");
+  if (!badge) return;
+  badge.classList.remove("bump");
+  void badge.offsetWidth; // restart the animation
+  badge.classList.add("bump");
+}
+
 function setCartOpen(open: boolean): void {
+  if (open) lastFocus = document.activeElement as HTMLElement | null;
   state.cartOpen = open;
-  const drawer = document.getElementById("cart-drawer");
-  if (drawer) drawer.setAttribute("data-open", String(open));
+  document.getElementById("cart-drawer")?.setAttribute("data-open", String(open));
+  lockScroll(open || state.inspectProductId !== null);
+  if (open) document.getElementById("cart-close-btn")?.focus();
+  else lastFocus?.focus();
 }
 
 function wireEvents(): void {
@@ -571,10 +610,19 @@ function wireEvents(): void {
     const target = ev.target as HTMLElement | null;
     if (!target) return;
 
+    // The hero artwork carries its own "shop" call to action; make the whole banner act on it.
+    if (target.closest("#hero-player")) {
+      document.getElementById("catalog")?.scrollIntoView({ block: "start" });
+      return;
+    }
+
     const catBtn = target.closest<HTMLElement>("[data-category]");
     if (catBtn?.dataset.category) {
       state.category = catBtn.dataset.category as CategoryId;
       applyFilters();
+      if (catBtn.classList.contains("footer-link")) {
+        document.getElementById("catalog")?.scrollIntoView({ block: "start" });
+      }
       return;
     }
 
@@ -584,12 +632,15 @@ function wireEvents(): void {
       state.checkoutDoneCount = null;
       state.cart = addToCart(state.cart, id, 1);
       renderCart();
+      bumpBadge();
       const labelEl = addBtn.querySelector(`[data-add-label="${id}"]`);
       if (labelEl) {
+        addBtn.classList.add("is-added");
         labelEl.textContent = UI_STRINGS[state.lang].addedFeedback;
         window.setTimeout(() => {
+          addBtn.classList.remove("is-added");
           labelEl.textContent = UI_STRINGS[state.lang].addToCart;
-        }, 900);
+        }, 1200);
       }
       return;
     }
@@ -619,8 +670,15 @@ function wireEvents(): void {
     if (rmId) {
       state.cart = removeFromCart(state.cart, rmId);
       renderCart();
+      document.getElementById("cart-close-btn")?.focus();
       return;
     }
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape") return;
+    if (state.inspectProductId) closeInspectModal();
+    else if (state.cartOpen) setCartOpen(false);
   });
 
   const searchInput = document.getElementById("search-input") as HTMLInputElement | null;
@@ -640,7 +698,7 @@ function wireEvents(): void {
     state.theme = state.theme === "light" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", state.theme);
     const iconEl = document.getElementById("ui-theme-icon");
-    if (iconEl) iconEl.innerHTML = state.theme === "dark" ? ICONS.sun(15) : ICONS.moon(15);
+    if (iconEl) iconEl.innerHTML = state.theme === "dark" ? ICONS.sun(18) : ICONS.moon(18);
   });
 
   document.getElementById("cart-open-btn")?.addEventListener("click", () => setCartOpen(true));
@@ -662,19 +720,13 @@ function wireEvents(): void {
     if (ev.target === ev.currentTarget) closeInspectModal();
   });
 
-  document.getElementById("modal-qty-dec")?.addEventListener("click", () => {
-    if (state.modalQty > 1) {
-      state.modalQty -= 1;
-      const qtyEl = document.getElementById("modal-qty-val");
-      if (qtyEl) qtyEl.textContent = String(state.modalQty);
-    }
-  });
-
-  document.getElementById("modal-qty-inc")?.addEventListener("click", () => {
-    state.modalQty += 1;
+  const setQty = (qty: number) => {
+    state.modalQty = Math.max(1, qty);
     const qtyEl = document.getElementById("modal-qty-val");
     if (qtyEl) qtyEl.textContent = String(state.modalQty);
-  });
+  };
+  document.getElementById("modal-qty-dec")?.addEventListener("click", () => setQty(state.modalQty - 1));
+  document.getElementById("modal-qty-inc")?.addEventListener("click", () => setQty(state.modalQty + 1));
 
   document.getElementById("modal-add-cart-btn")?.addEventListener("click", () => {
     if (!state.inspectProductId) return;
@@ -683,6 +735,7 @@ function wireEvents(): void {
     renderCart();
     closeInspectModal();
     setCartOpen(true);
+    bumpBadge();
   });
 }
 
