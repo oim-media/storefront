@@ -1,0 +1,36 @@
+{
+  "sections": {
+    "oim_hero": {
+      "type": "oim-hero",
+      "settings": {
+        "oim_src": "https://shop.oim.media/oim/hero-banner.oim.png",
+        "player_script_url": "https://cdn.oim.media/player/v1/oim-player.js",
+        "aspect_ratio": "1920 / 900",
+        "enable_lottie": true
+      }
+    },
+    "oim_grid": {
+      "type": "oim-product-grid",
+      "settings": {
+        "heading": "KOVA Design Objects",
+        "collection": "all",
+        "products_to_show": 20,
+        "columns_desktop": 4,
+        "card_aspect_ratio": "4 / 5"
+      }
+    },
+    "oim_promo": {
+      "type": "oim-promo-banner",
+      "settings": {
+        "oim_src": "https://shop.oim.media/oim/promo-banner.oim.png",
+        "aspect_ratio": "1920 / 760",
+        "enable_lottie": true
+      }
+    }
+  },
+  "order": [
+    "oim_hero",
+    "oim_grid",
+    "oim_promo"
+  ]
+}

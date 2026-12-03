@@ -1,0 +1,110 @@
+{% comment %}
+  Copyright (c) 2026 Xue Studios LLC
+  SPDX-License-Identifier: Apache-2.0
+  Drop-in OS 2.0 Mid-Page Promo Banner powered by OIM (.oim.png).
+{% endcomment %}
+
+<section
+  class="oim-shopify-promo"
+  style="
+    width: 100%;
+    max-width: {{ section.settings.max_width }}px;
+    margin: {{ section.settings.margin_vertical }}px auto;
+    padding-inline: 16px;
+  "
+>
+  <div
+    style="
+      width: 100%;
+      aspect-ratio: {{ section.settings.aspect_ratio }};
+      border-radius: {{ section.settings.border_radius }}px;
+      overflow: hidden;
+      background: #181715;
+    "
+  >
+    {% if section.settings.oim_src != blank %}
+      <oim-player
+        src="{{ section.settings.oim_src | escape }}"
+        lang="{{ section.settings.override_lang | default: request.locale.iso_code }}"
+        fit="contain"
+        poster="auto"
+        {% if section.settings.enable_lottie == false %}allow-lottie="false"{% endif %}
+        alt="{{ section.settings.alt_text | escape }}"
+        style="display:block;width:100%;height:auto;aspect-ratio:{{ section.settings.aspect_ratio }};"
+      ></oim-player>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "OIM Promo Banner",
+  "tag": "section",
+  "class": "section-oim-promo",
+  "settings": [
+    {
+      "type": "url",
+      "id": "oim_src",
+      "label": "Signed .oim.png URL (unmodified binary)"
+    },
+    {
+      "type": "text",
+      "id": "aspect_ratio",
+      "label": "Canvas aspect ratio",
+      "default": "1920 / 760"
+    },
+    {
+      "type": "text",
+      "id": "override_lang",
+      "label": "Override language (blank = store locale)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_lottie",
+      "label": "Enable embedded Lottie animation",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "alt_text",
+      "label": "Accessible description",
+      "default": "Multilingual editorial promotion"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 960,
+      "max": 1600,
+      "step": 40,
+      "unit": "px",
+      "label": "Max width",
+      "default": 1320
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Corner radius",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "margin_vertical",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "label": "Vertical spacing",
+      "default": 28
+    }
+  ],
+  "presets": [
+    {
+      "name": "OIM Promo Banner"
+    }
+  ]
+}
+{% endschema %}

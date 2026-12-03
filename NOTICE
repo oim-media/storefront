@@ -1,0 +1,36 @@
+OIM Storefront Reference (oim-media/storefront)
+Copyright 2026 Xue Studios LLC
+
+This product includes software developed by Xue Studios LLC / OIM Interactive Media
+(https://github.com/oim-media/oim), including the bundled @oim-media/player-oim
+web component runtime and its third-party notices in
+storefront/public/player/THIRD_PARTY_NOTICES (lottie-web under MIT License).
+
+---------------------------------------------------------------------------
+Photography Attributions (Pexels License — https://www.pexels.com/license/)
+---------------------------------------------------------------------------
+All photography embedded in the 22 .oim.png artworks originates from Pexels
+and is credited to each respective photographer below:
+
+- hero-banner.oim.png       — Photo 1034650  by Tom Swinnen
+- promo-banner.oim.png      — Photo 8063872  by ROMAN ODINTSOV
+- prod-01-headphones.oim.png — Photo 30428606 by Vladislav Anchuk
+- prod-02-speaker.oim.png    — Photo 39809998 by Michal Cablk
+- prod-03-keyboard.oim.png   — Photo 15372897 by Pew Nguyen
+- prod-04-charger.oim.png    — Photo 10736999 by Theia Sight
+- prod-05-lamp.oim.png       — Photo 28759258 by Book Hut
+- prod-06-kettle.oim.png     — Photo 19723762 by Esra Erdem
+- prod-07-carafe.oim.png     — Photo 9784906  by Cihan Yüce
+- prod-08-clock.oim.png      — Photo 13014165 by PonerMas s
+- prod-09-coffee.oim.png     — Photo 7657837  by Cup of Couple
+- prod-10-matcha.oim.png     — Photo 39863690 by jesus cortes
+- prod-11-coldbrew.oim.png   — Photo 30694844 by Alejandro Aznar
+- prod-12-cacao.oim.png      — Photo 7538069  by Dmitriy Ganin
+- prod-13-weekender.oim.png  — Photo 29359826 by Daniel & Hannah Snipes
+- prod-14-wallet.oim.png     — Photo 32267562 by Atelier Kommpass
+- prod-15-flask.oim.png      — Photo 37343559 by şehriban karakaya
+- prod-16-pouch.oim.png      — Photo 5948349  by I'm Zion
+- prod-17-handwash.oim.png   — Photo 7795392  by Alesia Kozik
+- prod-18-candle.oim.png     — Photo 6690153  by Tara Winstead
+- prod-19-towel.oim.png      — Photo 4210376  by kaboompics
+- prod-20-espresso.oim.png   — Photo 28486217 by Onur Kaya

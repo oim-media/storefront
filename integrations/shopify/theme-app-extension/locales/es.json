@@ -1,0 +1,30 @@
+{
+  "blocks": {
+    "player_embed": {
+      "name": "Motor OIM Player",
+      "settings": {
+        "player_script_url": "URL del script de oim-player"
+      }
+    },
+    "banner": {
+      "name": "Banner Multilingüe OIM",
+      "settings": {
+        "oim_src": "URL del .oim.png firmado",
+        "aspect_ratio": "Relación de aspecto",
+        "override_lang": "Forzar idioma (opcional)",
+        "enable_lottie": "Activar capas Lottie",
+        "alt_text": "Descripción accesible",
+        "border_radius": "Radio de bordes"
+      }
+    },
+    "product_card": {
+      "name": "Tarjeta de Producto OIM",
+      "settings": {
+        "oim_src": "URL del .oim.png (vacío lee metafields del producto)",
+        "aspect_ratio": "Proporción de tarjeta",
+        "enable_lottie": "Activar capas Lottie",
+        "border_radius": "Radio de bordes"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+/oim/*.oim.png
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
+
+/player/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400

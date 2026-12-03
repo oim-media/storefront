@@ -1,0 +1,53 @@
+{% comment %}
+  Copyright (c) 2026 Xue Studios LLC
+  SPDX-License-Identifier: Apache-2.0
+  Snippet: oim-card
+  Usage: {% render 'oim-card', product: product, aspect_ratio: '4 / 5' %}
+
+  Checks:
+  1. product.metafields.oim.embed_url (single_line_text_field / url from OIM Studio "Publish to embed")
+  2. product.metafields.oim.card (generic_file reference uploaded raw via Content -> Files, NO | image_url filter)
+  Falls back gracefully to product.featured_image when neither metafield is set.
+{% endcomment %}
+
+{% assign oim_url = product.metafields.oim.embed_url.value | default: blank %}
+{% if oim_url == blank and product.metafields.oim.card.value != blank %}
+  {% assign oim_url = product.metafields.oim.card.value.url | file_url %}
+{% endif %}
+
+<article style="display:flex;flex-direction:column;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#ffffff;">
+  <a href="{{ product.url }}" style="display:block;width:100%;aspect-ratio:{{ aspect_ratio | default: '4 / 5' }};background:#141311;overflow:hidden;">
+    {% if oim_url != blank %}
+      <oim-player
+        src="{{ oim_url | escape }}"
+        lang="{{ request.locale.iso_code }}"
+        fit="contain"
+        poster="auto"
+        alt="{{ product.title | escape }}"
+        style="display:block;width:100%;height:auto;aspect-ratio:{{ aspect_ratio | default: '4 / 5' }};"
+      ></oim-player>
+    {% elsif product.featured_image != blank %}
+      {{ product.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', style: 'width:100%;height:100%;object-fit:cover;' }}
+    {% endif %}
+  </a>
+
+  <div style="padding:14px;display:flex;flex-direction:column;gap:6px;">
+    <a href="{{ product.url }}" style="font-weight:700;font-size:0.95rem;color:#111827;text-decoration:none;">
+      {{ product.title | escape }}
+    </a>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <span style="font-weight:700;color:#111827;">{{ product.price | money }}</span>
+      {% if product.available %}
+        {% form 'product', product %}
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" />
+          <button
+            type="submit"
+            style="padding:6px 12px;border-radius:999px;background:#171614;color:#faf8f4;border:none;font-size:0.8rem;font-weight:600;cursor:pointer;"
+          >
+            {{ 'products.product.add_to_cart' | t | default: 'Add' }}
+          </button>
+        {% endform %}
+      {% endif %}
+    </div>
+  </div>
+</article>

@@ -1,0 +1,25 @@
+{% comment %}
+  Copyright (c) 2026 Xue Studios LLC
+  SPDX-License-Identifier: Apache-2.0
+  Theme App Embed block: loads @oim-media/player-oim once across the storefront.
+{% endcomment %}
+
+<script
+  src="{{ block.settings.player_script_url | default: 'https://cdn.oim.media/player/v1/oim-player.js' | escape }}"
+  defer
+></script>
+
+{% schema %}
+{
+  "name": "t:blocks.player_embed.name",
+  "target": "head",
+  "settings": [
+    {
+      "type": "text",
+      "id": "player_script_url",
+      "label": "t:blocks.player_embed.settings.player_script_url",
+      "default": "https://cdn.oim.media/player/v1/oim-player.js"
+    }
+  ]
+}
+{% endschema %}
