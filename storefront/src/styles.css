@@ -8,7 +8,6 @@
   --bg: #faf8f4;
   --bg-elevated: #ffffff;
   --bg-subtle: #f1ede5;
-  --surface-inspector: #141311;
   --text: #171614;
   --text-muted: #5b5750;
   --border: #e5dfd5;
@@ -29,7 +28,6 @@ html[data-theme="dark"] {
   --bg: #11100f;
   --bg-elevated: #1b1917;
   --bg-subtle: #24221f;
-  --surface-inspector: #0a0908;
   --text: #f5f2ec;
   --text-muted: #b0a99f;
   --border: #2c2925;
@@ -88,7 +86,7 @@ select {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
 }
@@ -121,26 +119,12 @@ select {
   font-size: 0.9rem;
 }
 
-.brand-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .brand-name {
   font-weight: 800;
   font-size: 1.15rem;
   letter-spacing: 0.08em;
-}
-
-.oim-tag {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--accent);
+  display: block;
+  line-height: 1.15;
 }
 
 .brand-tagline {
@@ -161,11 +145,20 @@ select {
   align-items: center;
 }
 
+.search-icon {
+  position: absolute;
+  inset-inline-start: 13px;
+  display: inline-flex;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
 .search-input {
-  width: 240px;
+  width: 245px;
   max-width: 54vw;
   height: 38px;
-  padding-inline: 14px;
+  padding-inline-start: 36px;
+  padding-inline-end: 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--bg-elevated);
@@ -178,9 +171,24 @@ select {
   border-color: var(--accent-bright);
 }
 
+.lang-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.lang-select-icon {
+  position: absolute;
+  inset-inline-start: 12px;
+  display: inline-flex;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
 .lang-select {
   height: 38px;
-  padding-inline: 12px;
+  padding-inline-start: 34px;
+  padding-inline-end: 12px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--bg-elevated);
@@ -233,82 +241,9 @@ select {
   font-weight: 800;
 }
 
-/* Live OIM Inspector Bar */
-.inspector-bar {
-  background: var(--surface-inspector);
-  color: #f5f2ec;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.8rem;
-}
-
-.inspector-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 20px;
-  padding-block: 9px;
-}
-
-.inspector-metrics {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
-}
-
-.metric-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.metric-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #4ade80;
-}
-
-.metric-value {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-weight: 700;
-  color: #fbbf24;
-}
-
-.inspector-hint {
-  color: #b7b0a6;
-}
-
-/* Quick Language Pills Strip */
-.quick-lang-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding-block: 10px 4px;
-}
-
-.quick-lang-btn {
-  padding: 5px 11px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  background: var(--bg-elevated);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 140ms ease;
-}
-
-.quick-lang-btn[aria-pressed="true"] {
-  background: var(--text);
-  color: var(--bg);
-  border-color: var(--text);
-}
-
 /* Hero & Promo <oim-player> containers */
 .hero-section {
-  padding-block: 14px 24px;
+  padding-block: 18px 24px;
 }
 
 .oim-banner-frame {
@@ -372,6 +307,9 @@ select {
 }
 
 .category-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   padding: 8px 15px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
@@ -394,7 +332,7 @@ select {
   font-weight: 500;
 }
 
-/* Product Grid */
+/* Product Grid — clean cards with zero text repetition */
 .product-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -457,60 +395,13 @@ select {
   max-height: 100%;
 }
 
-.card-lottie-tag {
-  position: absolute;
-  inset-block-start: 10px;
-  inset-inline-end: 10px;
-  z-index: 2;
-  padding: 3px 8px;
-  border-radius: var(--radius-pill);
-  background: rgba(20, 19, 17, 0.78);
-  color: #fbbf24;
-  border: 1px solid rgba(251, 191, 36, 0.4);
-  font-size: 0.68rem;
-  font-weight: 700;
-  pointer-events: none;
-}
-
-.card-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 8px;
-  padding: 14px;
-}
-
-.card-meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-.card-title {
-  margin: 0;
-  font-size: 0.98rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.card-tagline {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  line-height: 1.4;
-  flex: 1;
-}
-
 .card-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 6px;
+  padding: 11px 14px;
+  border-top: 1px solid var(--border);
 }
 
 .card-price {
@@ -520,17 +411,26 @@ select {
 
 .card-btn-group {
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 
-.btn-secondary {
-  padding: 7px 11px;
+.btn-secondary,
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  background: transparent;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+.btn-secondary {
+  border: 1px solid var(--border);
+  background: transparent;
 }
 
 .btn-secondary:hover {
@@ -538,14 +438,10 @@ select {
 }
 
 .btn-primary {
-  padding: 7px 13px;
-  border-radius: var(--radius-pill);
   border: 1px solid var(--text);
   background: var(--text);
   color: var(--bg);
-  font-size: 0.76rem;
   font-weight: 700;
-  cursor: pointer;
 }
 
 .btn-primary:hover {
@@ -569,7 +465,7 @@ select {
   display: block;
 }
 
-/* Modal (Quick View / OIM Inspector) */
+/* Modal (Retail Quick View) */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -586,7 +482,7 @@ select {
 }
 
 .modal-dialog {
-  width: min(920px, 100%);
+  width: min(880px, 100%);
   max-height: 92vh;
   overflow-y: auto;
   border-radius: var(--radius-lg);
@@ -607,7 +503,7 @@ select {
   background: #141311;
   display: grid;
   place-items: center;
-  padding: 16px;
+  padding: 18px;
 }
 
 .modal-preview oim-player {
@@ -622,7 +518,7 @@ select {
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .modal-header {
@@ -632,42 +528,48 @@ select {
   gap: 12px;
 }
 
+.modal-kicker {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
 .modal-title {
-  margin: 0;
-  font-size: 1.3rem;
+  margin: 4px 0 0;
+  font-size: 1.35rem;
   font-weight: 800;
+  line-height: 1.25;
 }
 
-.modal-lang-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.crypto-box {
+.modal-perks {
+  display: grid;
+  gap: 10px;
   padding: 12px 14px;
   border-radius: var(--radius-md);
   background: var(--bg-subtle);
   border: 1px solid var(--border);
-  font-size: 0.8rem;
-  display: grid;
-  gap: 6px;
+  font-size: 0.84rem;
 }
 
-.crypto-row {
+.perk-row {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: center;
+  gap: 9px;
 }
 
-.crypto-valid {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--badge-ok-bg);
-  color: var(--badge-ok-ink);
-  font-weight: 700;
-  font-size: 0.74rem;
+.perk-row svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.modal-buy-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
 }
 
 .mono {
@@ -729,19 +631,20 @@ select {
 }
 
 .qty-controls {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .qty-btn {
-  width: 28px;
-  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--bg-subtle);
   cursor: pointer;
-  font-weight: 700;
 }
 
 .drawer-footer {
@@ -752,7 +655,10 @@ select {
 }
 
 .shipping-bar {
-  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
   border-radius: var(--radius-md);
   background: var(--accent-soft);
   color: var(--accent);

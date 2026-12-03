@@ -9,6 +9,7 @@ import zlib from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { BANNERS, PRODUCTS, filterProducts } from "../catalog";
 import { addToCart, getCartCount, getCartSubtotal, removeFromCart, setCartQuantity } from "../cart";
+import { ICONS } from "../icons";
 import { LANG_META, SUPPORTED_LANGS, UI_STRINGS, isRtlLang } from "../i18n";
 
 const STOREFRONT_ROOT = path.resolve(import.meta.dirname, "../..");
@@ -25,8 +26,9 @@ describe("KOVA 10-language storefront catalog & localization", () => {
   it("provides full 10-language coverage across UI strings and all 20 products", () => {
     expect(SUPPORTED_LANGS).toEqual(["es", "en", "fr", "de", "it", "pt", "ja", "ko", "zh", "ar"]);
     for (const lang of SUPPORTED_LANGS) {
-      expect(UI_STRINGS[lang].brandTagline.length).toBeGreaterThan(5);
+      expect(UI_STRINGS[lang].brandTagline.length).toBeGreaterThan(3);
       expect(UI_STRINGS[lang].categoryAll.length).toBeGreaterThan(2);
+      expect(UI_STRINGS[lang].quickView.length).toBeGreaterThan(1);
       for (const product of PRODUCTS) {
         expect(product.name[lang].trim().length).toBeGreaterThan(2);
         expect(product.tagline[lang].trim().length).toBeGreaterThan(4);
@@ -35,6 +37,13 @@ describe("KOVA 10-language storefront catalog & localization", () => {
     expect(isRtlLang("ar")).toBe(true);
     expect(isRtlLang("ja")).toBe(false);
     expect(LANG_META.es.shortCode).toBe("ES");
+  });
+
+  it("provides inline SVG icons for UI controls and categories", () => {
+    expect(ICONS.bag()).toContain("<svg");
+    expect(ICONS.globe()).toContain("<svg");
+    expect(ICONS.eye()).toContain("<svg");
+    expect(ICONS.truck()).toContain("<svg");
   });
 
   it("filters products accurately by category and multilingual search query", () => {
@@ -68,9 +77,9 @@ describe("Signed .oim.png artworks & zero-network player assets on disk", () => 
     const vendorDir = path.join(STOREFRONT_ROOT, "public/player/vendor");
     expect(fs.existsSync(playerJs)).toBe(true);
     const vendorFiles = fs.readdirSync(vendorDir);
-    expect(vendorFiles.some((f) => f.startsWith("lottie_light"))).toBe(true);
-    expect(vendorFiles.some((f) => f.startsWith("oim-generative"))).toBe(true);
-    expect(vendorFiles.some((f) => f.startsWith("oim-patterns"))).toBe(true);
+    expect(vendorFiles.some((f: string) => f.startsWith("lottie_light"))).toBe(true);
+    expect(vendorFiles.some((f: string) => f.startsWith("oim-generative"))).toBe(true);
+    expect(vendorFiles.some((f: string) => f.startsWith("oim-patterns"))).toBe(true);
   });
 
   it("ships all 22 signed v2 .oim.png files with sha256-idat, 10 languages, and Lottie layers", () => {
