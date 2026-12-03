@@ -1,6 +1,6 @@
 # OIM Storefront Reference (`oim-media/storefront`)
 
-A standalone, **10-language e-commerce reference storefront (KOVA)** powered by **22 signed `.oim.png` artworks** (2 editorial banners + 20 products across 5 categories) with embedded **Lottie** animations, cryptographic **ECDSA P-256 + `sha256-idat`** verification, RTL layout support for Arabic, and **zero network calls** when switching languages — plus drop-in **Shopify Online Store 2.0** theme sections and a Theme App Extension.
+A standalone, **10-language e-commerce reference storefront (KOVA)** powered by **22 signed `.oim.png` artworks** (2 editorial banners + 20 products across 5 categories) with embedded **Lottie** animations, cryptographic **ECDSA P-256 + `sha256-idat`** verification, RTL layout support for Arabic, and **zero network calls** when switching languages — plus drop-in Liquid storefront theme sections and a theme app extension.
 
 ---
 
@@ -13,7 +13,7 @@ A standalone, **10-language e-commerce reference storefront (KOVA)** powered by 
 - **10 embedded languages per file**: `es`, `en`, `fr`, `de`, `it`, `pt`, `ja`, `ko`, `zh`, and `ar` (full RTL `dir="rtl"` UI + Arabic text shaping inside `.oim.png`).
 - **Live Zero-Network Inspector**: switches all 22 mounted `<oim-player>` elements via `el.setLang(lang)` while tracking `performance.getEntriesByType('resource')` (`+0` network requests).
 - **Zero external runtime CDN requests**: bundles `oim-player.js` and `vendor/` (`lottie_light-5.13.0.js`, `oim-generative-*.js`, `oim-patterns-*.js`) locally under `storefront/public/player/`.
-- **Ready for Shopify Online Store 2.0**: includes copy-pasteable Liquid sections (`integrations/shopify/theme-sections/`) and an App Store-ready extension (`integrations/shopify/theme-app-extension/`).
+- **Ready for Liquid-based storefront themes**: includes copy-pasteable Liquid sections (`integrations/liquid-themes/theme-sections/`) and a marketplace-ready theme app extension (`integrations/liquid-themes/theme-app-extension/`).
 
 ---
 
@@ -42,9 +42,9 @@ pnpm dev     # Local dev server (http://localhost:5173)
 
 ---
 
-## Using with Shopify
+## Using with Liquid-based storefront themes
 
-See [`integrations/shopify/README.md`](./integrations/shopify/README.md) for full instructions on loading unmodified `.oim.png` binaries (`https://embed.oim.media/...` or unresized `Content > Files` references) without triggering Shopify `image_url` WebP/AVIF transcoding.
+See [`integrations/liquid-themes/README.md`](./integrations/liquid-themes/README.md) for full instructions on loading unmodified `.oim.png` binaries (`https://embed.oim.media/...` or unresized `Content > Files` references) without triggering the platform `image_url` WebP/AVIF transcoding.
 
 ---
 
@@ -52,4 +52,3 @@ See [`integrations/shopify/README.md`](./integrations/shopify/README.md) for ful
 
 - Source code in this repository is licensed under the **Apache License 2.0** (see [`LICENSE`](./LICENSE) and [`NOTICE`](./NOTICE)).
 - Photography credits for all 22 Pexels assets and runtime third-party notices are listed in [`NOTICE`](./NOTICE).
-- **Trademark Non-Affiliation Notice:** *Shopify* is a registered trademark of Shopify Inc. This repository is an independent open-source showcase by Xue Studios LLC / OIM Interactive Media and is not affiliated with, endorsed by, or sponsored by Shopify Inc.
