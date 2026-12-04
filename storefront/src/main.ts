@@ -5,6 +5,7 @@
 
 import "./styles.css";
 import {
+  AD_TILES,
   BANNERS,
   PRODUCTS,
   filterProducts,
@@ -47,7 +48,7 @@ interface AppState {
 }
 
 const FREE_SHIPPING_THRESHOLD = 120;
-const PROMO_AFTER = 8;
+const PROMO_AFTER = 7;
 // Banners swap to their 4:5 artwork under 640px, where the wide text would be unreadable.
 const MOBILE_BANNERS = window.matchMedia("(max-width: 639px)");
 const bannerSrc = (b: { oimSrc: string; mobileOimSrc: string }): string =>
@@ -117,6 +118,33 @@ function getCategoryLabel(cat: CategoryId, lang: LangCode): string {
   }
 }
 
+function promoHtml(): string {
+  return `
+          <div class="promo" id="promo-slot">
+            <oim-player
+              id="promo-player"
+              data-oim-gallery="true"
+              src="${bannerSrc(BANNERS.promo)}"
+              lang="${state.lang}"
+              fit="contain"
+              poster="auto"
+              alt="${BANNERS.promo.alt}"
+            ></oim-player>
+          </div>
+  `;
+}
+
+function adsAfter(count: number): string {
+  return AD_TILES.filter((a) => a.after === count)
+    .map(
+      (a) => `
+    <div class="ad-tile${a.wide ? " is-wide" : ""}">
+      <oim-player data-oim-gallery="true" src="${a.oimSrc}" lang="${state.lang}" fit="contain" poster="auto" alt="${a.alt}"></oim-player>
+    </div>`,
+    )
+    .join("");
+}
+
 function renderCardHtml(p: StorefrontProduct): string {
   const t = UI_STRINGS[state.lang];
   const name = escapeHtml(p.name[state.lang]);
@@ -165,7 +193,7 @@ function renderShell(): void {
     ).join("");
 
   root.innerHTML = `
-    <div class="announce"><span id="ui-announce">${escapeHtml(t.announce)}</span></div>
+    <div class="announce" role="note"><span id="ui-demo-notice">${escapeHtml(t.demoNotice)}</span></div>
 
     <header class="site-header">
       <div class="container header-inner">
@@ -221,19 +249,7 @@ function renderShell(): void {
         </div>
 
         <div class="product-grid" id="product-grid">
-          ${PRODUCTS.slice(0, PROMO_AFTER).map(renderCardHtml).join("")}
-          <div class="promo" id="promo-slot">
-            <oim-player
-              id="promo-player"
-              data-oim-gallery="true"
-              src="${bannerSrc(BANNERS.promo)}"
-              lang="${state.lang}"
-              fit="contain"
-              poster="auto"
-              alt="${BANNERS.promo.alt}"
-            ></oim-player>
-          </div>
-          ${PRODUCTS.slice(PROMO_AFTER).map(renderCardHtml).join("")}
+          ${PRODUCTS.map((p, i) => adsAfter(i) + (i === PROMO_AFTER ? promoHtml() : "") + renderCardHtml(p)).join("")}${adsAfter(PRODUCTS.length)}
         </div>
 
         <div class="empty-state" id="empty-state">
@@ -366,10 +382,10 @@ function refreshLocalizedUi(): void {
   };
 
   const byId: Record<string, string> = {
-    "ui-announce": t.announce,
     "ui-brand-tagline": t.brandTagline,
     "ui-cart-label": t.cartLabel,
     "ui-shop-heading": t.shopHeading,
+    "ui-demo-notice": t.demoNotice,
     "ui-empty-text": t.emptyResults,
     "clear-filters-btn": t.clearFilters,
     "ui-trust-shipping": t.perkShipping,
@@ -442,6 +458,7 @@ function applyFilters(): void {
   // The promo belongs to the unfiltered browse view only.
   const filtered = state.category !== "all" || state.query.trim() !== "";
   document.getElementById("promo-slot")?.classList.toggle("is-hidden", filtered);
+  document.querySelectorAll(".ad-tile").forEach((ad) => ad.classList.toggle("is-hidden", filtered));
 
   document.querySelectorAll<HTMLButtonElement>("[data-category]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.category === state.category));
