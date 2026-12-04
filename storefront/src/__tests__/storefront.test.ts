@@ -7,8 +7,8 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { BANNERS, PRODUCTS, filterProducts } from "../catalog";
-import { addToCart, getCartCount, getCartSubtotal, removeFromCart, setCartQuantity } from "../cart";
+import { AD_TILES, BANNERS, PRODUCTS, filterProducts } from "../catalog";
+import { addToCart, getCartCount, getCartSubtotal, removeFromCart } from "../cart";
 import { ICONS } from "../icons";
 import { LANG_META, SUPPORTED_LANGS, UI_STRINGS, isRtlLang } from "../i18n";
 
@@ -63,7 +63,7 @@ describe("Cart logic", () => {
     expect(getCartCount(cart)).toBe(3);
     expect(getCartSubtotal(cart, prices)).toBe(299 + 24 * 2);
 
-    cart = setCartQuantity(cart, "prod-09-coffee", 3);
+    cart = addToCart(cart, "prod-09-coffee", 1);
     expect(getCartCount(cart)).toBe(4);
 
     cart = removeFromCart(cart, "prod-01-headphones");
@@ -83,12 +83,13 @@ describe("Signed .oim.png artworks & zero-network player assets on disk", () => 
     expect(vendorFiles.some((f: string) => f.startsWith("oim-patterns"))).toBe(true);
   });
 
-  it("ships all 24 signed v2 .oim.png files with sha256-idat, 10-language banners, and Lottie layers", () => {
+  it("ships all 27 signed v2 .oim.png files with sha256-idat, 10-language banners, and Lottie layers", () => {
     const allSrcs = [
       ...[BANNERS.hero, BANNERS.promo].flatMap((b) => [b.oimSrc, b.mobileOimSrc]),
       ...PRODUCTS.map((p) => p.oimSrc),
+      ...AD_TILES.map((a) => a.oimSrc),
     ];
-    expect(allSrcs.length).toBe(24);
+    expect(allSrcs.length).toBe(27);
 
     for (const relSrc of allSrcs) {
       const fullPath = path.join(STOREFRONT_ROOT, "public", relSrc);
