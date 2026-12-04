@@ -23,19 +23,6 @@ export function addToCart(items: readonly CartItem[], productId: string, delta =
   );
 }
 
-export function setCartQuantity(items: readonly CartItem[], productId: string, quantity: number): CartItem[] {
-  if (quantity <= 0) {
-    return items.filter((item) => item.id !== productId);
-  }
-  const existing = items.find((item) => item.id === productId);
-  if (!existing) {
-    return [...items, { id: productId, quantity: Math.floor(quantity) }];
-  }
-  return items.map((item) =>
-    item.id === productId ? { ...item, quantity: Math.floor(quantity) } : item,
-  );
-}
-
 export function removeFromCart(items: readonly CartItem[], productId: string): CartItem[] {
   return items.filter((item) => item.id !== productId);
 }
