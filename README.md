@@ -1,6 +1,6 @@
 # OIM Storefront Reference (`oim-media/storefront`)
 
-A standalone, **10-language e-commerce reference storefront (KOVA)** powered by **22 signed `.oim.png` artworks** (2 editorial banners + 20 products across 5 categories) with embedded **Lottie** animations, cryptographic **ECDSA P-256 + `sha256-idat`** verification, RTL layout support for Arabic, and **zero network calls** when switching languages — plus drop-in Liquid storefront theme sections and a theme app extension.
+A standalone, **10-language e-commerce reference storefront (KOVA)** powered by **22 signed `.oim.png` artworks** (2 editorial banners + 20 products across 5 categories) with embedded **Lottie** animations, cryptographic **ECDSA P-256 + `sha256-idat`** verification, RTL layout support for Arabic, and **zero network calls** when switching languages — plus drop-in Liquid storefront theme sections.
 
 ---
 
