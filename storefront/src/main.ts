@@ -134,10 +134,10 @@ function renderCardHtml(p: StorefrontProduct): string {
         ></oim-player>
       </div>
       <div class="card-info">
-        <h3 class="card-name sr-only-text">
+        <h3 class="card-name">
           <button type="button" class="card-link" data-inspect-btn="${p.id}" data-card-name="${p.id}">${name}</button>
         </h3>
-        <p class="card-tagline sr-only-text" data-card-tagline="${p.id}">${escapeHtml(p.tagline[state.lang])}</p>
+        <p class="card-tagline" data-card-tagline="${p.id}">${escapeHtml(p.tagline[state.lang])}</p>
         <div class="card-buy">
           <span class="card-price" data-card-price="${p.id}">${escapeHtml(formatUsdPrice(p.priceUsd, state.lang))}</span>
           <button type="button" class="btn-add" data-add-btn="${p.id}" aria-describedby="name-${p.id}">
