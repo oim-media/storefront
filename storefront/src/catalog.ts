@@ -39,11 +39,13 @@ export interface StorefrontProduct {
   pexelsCredit: string;
 }
 
-/** Ad tiles inside the product grid; `after` is how many products precede them. */
+/** Promo tiles inside the product grid; `after` is how many products precede them. `themed` follows the light/dark toggle through the .oim palettes. */
 export const STORY_TILES = [
-  { id: "story-shipping", oimSrc: "/oim/story-shipping.oim.png", after: 3, wide: false, alt: "Free shipping over $80" },
-  { id: "story-campaign", oimSrc: "/oim/story-campaign.oim.png", after: 11, wide: true, alt: "Morning rituals: coffee & pantry" },
-  { id: "story-season", oimSrc: "/oim/story-season.oim.png", after: 19, wide: false, alt: "Winter edition: home & lighting" },
+  { id: "story-shipping", oimSrc: "/oim/story-shipping.oim.png", after: 3, wide: false, themed: false, alt: "Free shipping over $80" },
+  { id: "story-daynight", oimSrc: "/oim/story-daynight.oim.png", after: 6, wide: false, themed: true, alt: "Day and night: this ad follows the theme toggle" },
+  { id: "story-campaign", oimSrc: "/oim/story-campaign.oim.png", after: 11, wide: true, themed: false, alt: "Morning rituals: coffee & pantry" },
+  { id: "story-promise", oimSrc: "/oim/story-promise.oim.png", after: 15, wide: false, themed: false, alt: "Free shipping, 2-year warranty, 30-day returns" },
+  { id: "story-season", oimSrc: "/oim/story-season.oim.png", after: 19, wide: false, themed: false, alt: "Winter edition: home & lighting" },
 ] as const;
 
 export const BANNERS = {

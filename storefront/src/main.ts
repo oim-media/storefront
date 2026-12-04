@@ -139,7 +139,7 @@ function storiesAfter(count: number): string {
     .map(
       (a) => `
     <div class="story-tile${a.wide ? " is-wide" : ""}">
-      <oim-player data-oim-gallery="true" src="${a.oimSrc}" lang="${state.lang}" fit="contain" poster="auto" alt="${a.alt}"></oim-player>
+      <oim-player data-oim-gallery="true" src="${a.oimSrc}" lang="${state.lang}" fit="contain" poster="auto"${a.themed ? ` palette="${state.theme}"` : ""} alt="${a.alt}"></oim-player>
     </div>`,
     )
     .join("");
@@ -725,6 +725,7 @@ function wireEvents(): void {
     document.documentElement.setAttribute("data-theme", state.theme);
     const iconEl = document.getElementById("ui-theme-icon");
     if (iconEl) iconEl.innerHTML = state.theme === "dark" ? ICONS.sun(18) : ICONS.moon(18);
+    document.querySelectorAll("oim-player[palette]").forEach((player) => player.setAttribute("palette", state.theme));
   });
 
   document.getElementById("cart-open-btn")?.addEventListener("click", () => setCartOpen(true));
