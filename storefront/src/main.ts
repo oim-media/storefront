@@ -138,8 +138,8 @@ function storiesAfter(count: number): string {
   return STORY_TILES.filter((a) => a.after === count)
     .map(
       (a) => `
-    <div class="story-tile${a.wide ? " is-wide" : ""}">
-      <oim-player data-oim-gallery="true" src="${a.oimSrc}" lang="${state.lang}" fit="contain" poster="auto"${a.themed ? ` palette="${state.theme}"` : ""} alt="${a.alt}"></oim-player>
+    <div class="story-tile${a.wide ? " is-wide" : ""}" data-story-id="${a.id}">
+      <oim-player data-oim-gallery="true" src="${a.oimSrc}" lang="${state.lang}" fit="contain" poster="auto"${a.themed ? ` palette="${state.theme}"` : ""} alt="${escapeHtml(a.alt[state.lang])}"></oim-player>
     </div>`,
     )
     .join("");
@@ -364,6 +364,9 @@ function switchLanguage(nextLang: LangCode): void {
     if (typeof player.setLang === "function") {
       player.setLang(nextLang);
     }
+  }
+  for (const tile of STORY_TILES) {
+    document.querySelector(`[data-story-id="${tile.id}"] oim-player`)?.setAttribute("alt", tile.alt[nextLang]);
   }
   const modalPlayer = document.getElementById("modal-oim-player") as OimPlayerEl | null;
   if (modalPlayer) {
