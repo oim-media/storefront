@@ -205,14 +205,14 @@ svg { flex: none; }
 .btn-add.is-added { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 
 .promo { grid-column: 1 / -1; }
-.ad-tile { align-self: start; min-width: 0; }
-.ad-tile.is-wide { grid-column: span 2; }
-.ad-tile.is-hidden { display: none; }
-.ad-tile oim-player {
+.story-tile { align-self: start; min-width: 0; }
+.story-tile.is-wide { grid-column: span 2; }
+.story-tile.is-hidden { display: none; }
+.story-tile oim-player {
   display: block; width: 100%; max-width: 100%; height: auto;
   aspect-ratio: 4 / 5; border-radius: var(--r); overflow: hidden; background: var(--sunk);
 }
-.ad-tile.is-wide oim-player { aspect-ratio: 8 / 5; }
+.story-tile.is-wide oim-player { aspect-ratio: 8 / 5; }
 .promo oim-player {
   display: block; width: 100%; max-width: 100%; height: auto;
   aspect-ratio: 1920 / 760; border-radius: var(--r); overflow: hidden; background: var(--sunk);

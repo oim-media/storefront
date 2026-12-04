@@ -40,10 +40,10 @@ export interface StorefrontProduct {
 }
 
 /** Ad tiles inside the product grid; `after` is how many products precede them. */
-export const AD_TILES = [
-  { id: "ad-shipping", oimSrc: "/oim/ad-shipping.oim.png", after: 3, wide: false, alt: "Free shipping over $80" },
-  { id: "ad-campaign", oimSrc: "/oim/ad-campaign.oim.png", after: 11, wide: true, alt: "Morning rituals: coffee & pantry" },
-  { id: "ad-season", oimSrc: "/oim/ad-season.oim.png", after: 19, wide: false, alt: "Winter edition: home & lighting" },
+export const STORY_TILES = [
+  { id: "story-shipping", oimSrc: "/oim/story-shipping.oim.png", after: 3, wide: false, alt: "Free shipping over $80" },
+  { id: "story-campaign", oimSrc: "/oim/story-campaign.oim.png", after: 11, wide: true, alt: "Morning rituals: coffee & pantry" },
+  { id: "story-season", oimSrc: "/oim/story-season.oim.png", after: 19, wide: false, alt: "Winter edition: home & lighting" },
 ] as const;
 
 export const BANNERS = {

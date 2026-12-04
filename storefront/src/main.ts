@@ -5,7 +5,7 @@
 
 import "./styles.css";
 import {
-  AD_TILES,
+  STORY_TILES,
   BANNERS,
   PRODUCTS,
   filterProducts,
@@ -134,11 +134,11 @@ function promoHtml(): string {
   `;
 }
 
-function adsAfter(count: number): string {
-  return AD_TILES.filter((a) => a.after === count)
+function storiesAfter(count: number): string {
+  return STORY_TILES.filter((a) => a.after === count)
     .map(
       (a) => `
-    <div class="ad-tile${a.wide ? " is-wide" : ""}">
+    <div class="story-tile${a.wide ? " is-wide" : ""}">
       <oim-player data-oim-gallery="true" src="${a.oimSrc}" lang="${state.lang}" fit="contain" poster="auto" alt="${a.alt}"></oim-player>
     </div>`,
     )
@@ -249,7 +249,7 @@ function renderShell(): void {
         </div>
 
         <div class="product-grid" id="product-grid">
-          ${PRODUCTS.map((p, i) => adsAfter(i) + (i === PROMO_AFTER ? promoHtml() : "") + renderCardHtml(p)).join("")}${adsAfter(PRODUCTS.length)}
+          ${PRODUCTS.map((p, i) => storiesAfter(i) + (i === PROMO_AFTER ? promoHtml() : "") + renderCardHtml(p)).join("")}${storiesAfter(PRODUCTS.length)}
         </div>
 
         <div class="empty-state" id="empty-state">
@@ -458,7 +458,7 @@ function applyFilters(): void {
   // The promo belongs to the unfiltered browse view only.
   const filtered = state.category !== "all" || state.query.trim() !== "";
   document.getElementById("promo-slot")?.classList.toggle("is-hidden", filtered);
-  document.querySelectorAll(".ad-tile").forEach((ad) => ad.classList.toggle("is-hidden", filtered));
+  document.querySelectorAll(".story-tile").forEach((ad) => ad.classList.toggle("is-hidden", filtered));
 
   document.querySelectorAll<HTMLButtonElement>("[data-category]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.category === state.category));
