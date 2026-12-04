@@ -83,9 +83,12 @@ describe("Signed .oim.png artworks & zero-network player assets on disk", () => 
     expect(vendorFiles.some((f: string) => f.startsWith("oim-patterns"))).toBe(true);
   });
 
-  it("ships all 22 signed v2 .oim.png files with sha256-idat, 10 languages, and Lottie layers", () => {
-    const allSrcs = [BANNERS.hero.oimSrc, BANNERS.promo.oimSrc, ...PRODUCTS.map((p) => p.oimSrc)];
-    expect(allSrcs.length).toBe(22);
+  it("ships all 24 signed v2 .oim.png files with sha256-idat, 10-language banners, and Lottie layers", () => {
+    const allSrcs = [
+      ...[BANNERS.hero, BANNERS.promo].flatMap((b) => [b.oimSrc, b.mobileOimSrc]),
+      ...PRODUCTS.map((p) => p.oimSrc),
+    ];
+    expect(allSrcs.length).toBe(24);
 
     for (const relSrc of allSrcs) {
       const fullPath = path.join(STOREFRONT_ROOT, "public", relSrc);
@@ -111,8 +114,11 @@ describe("Signed .oim.png artworks & zero-network player assets on disk", () => 
       expect(meta, `Missing OIM_Data in ${relSrc}`).not.toBeNull();
       expect(typeof meta?.signature).toBe("string");
       expect(meta?.image_hash_alg).toBe("sha256-idat");
-      for (const lang of SUPPORTED_LANGS) {
-        expect(meta?.languages).toContain(lang);
+      // Product art carries no painted text (name and price are HTML), so only banners are multilingual.
+      if (!relSrc.includes("/prod-")) {
+        for (const lang of SUPPORTED_LANGS) {
+          expect(meta?.languages).toContain(lang);
+        }
       }
     }
   });

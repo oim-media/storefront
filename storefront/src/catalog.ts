@@ -43,6 +43,7 @@ export const BANNERS = {
   hero: {
     id: "hero-banner",
     oimSrc: "/oim/hero-banner.oim.png",
+    mobileOimSrc: "/oim/hero-banner-mobile.oim.png",
     aspectRatio: "1920 / 900",
     hasLottie: true,
     alt: "KOVA Hero Editorial Banner (.oim.png)",
@@ -50,6 +51,7 @@ export const BANNERS = {
   promo: {
     id: "promo-banner",
     oimSrc: "/oim/promo-banner.oim.png",
+    mobileOimSrc: "/oim/promo-banner-mobile.oim.png",
     aspectRatio: "1920 / 760",
     hasLottie: true,
     alt: "KOVA 10-Language Live Promo Banner (.oim.png)",

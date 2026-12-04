@@ -210,6 +210,10 @@ svg { flex: none; }
   aspect-ratio: 1920 / 760; border-radius: var(--r); overflow: hidden; background: var(--sunk);
 }
 
+@media (max-width: 639px) {
+  .hero oim-player, .promo oim-player { aspect-ratio: 4 / 5; }
+}
+
 .empty-state { display: none; padding: 64px 0; text-align: center; color: var(--ink-2); }
 .empty-state.is-visible { display: grid; gap: 16px; justify-items: center; }
 .btn-ghost {

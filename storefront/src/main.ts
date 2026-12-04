@@ -48,6 +48,10 @@ interface AppState {
 
 const FREE_SHIPPING_THRESHOLD = 120;
 const PROMO_AFTER = 8;
+// Banners swap to their 4:5 artwork under 640px, where the wide text would be unreadable.
+const MOBILE_BANNERS = window.matchMedia("(max-width: 639px)");
+const bannerSrc = (b: { oimSrc: string; mobileOimSrc: string }): string =>
+  MOBILE_BANNERS.matches ? b.mobileOimSrc : b.oimSrc;
 const CATEGORIES: readonly CategoryId[] = [
   "all",
   "audio-tech",
@@ -202,7 +206,7 @@ function renderShell(): void {
         <oim-player
           id="hero-player"
           data-oim-gallery="true"
-          src="${BANNERS.hero.oimSrc}"
+          src="${bannerSrc(BANNERS.hero)}"
           lang="${state.lang}"
           fit="contain"
           poster="auto"
@@ -222,7 +226,7 @@ function renderShell(): void {
             <oim-player
               id="promo-player"
               data-oim-gallery="true"
-              src="${BANNERS.promo.oimSrc}"
+              src="${bannerSrc(BANNERS.promo)}"
               lang="${state.lang}"
               fit="contain"
               poster="auto"
@@ -601,6 +605,11 @@ function setCartOpen(open: boolean): void {
 }
 
 function wireEvents(): void {
+  MOBILE_BANNERS.addEventListener("change", () => {
+    document.getElementById("hero-player")?.setAttribute("src", bannerSrc(BANNERS.hero));
+    document.getElementById("promo-player")?.setAttribute("src", bannerSrc(BANNERS.promo));
+  });
+
   const langSelect = document.getElementById("lang-select") as HTMLSelectElement | null;
   langSelect?.addEventListener("change", () => {
     switchLanguage(langSelect.value as LangCode);
@@ -610,7 +619,7 @@ function wireEvents(): void {
     const target = ev.target as HTMLElement | null;
     if (!target) return;
 
-    // The hero artwork carries its own "shop" call to action; make the whole banner act on it.
+    // The hero banner has no painted button; the whole banner scrolls to the catalog.
     if (target.closest("#hero-player")) {
       document.getElementById("catalog")?.scrollIntoView({ block: "start" });
       return;
