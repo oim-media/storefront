@@ -29,13 +29,6 @@ Copy directly into an existing Liquid theme with JSON templates and sections eve
 - `snippets/oim-card.liquid` — Reusable product card snippet reading `product.metafields.oim.embed_url` or `product.metafields.oim.card`.
 - `templates/index.json` — Example homepage JSON template wiring the sections together.
 
-### 2. Theme App Extension (`theme-app-extension/`)
-Ready to bundle inside a platform app project created with its CLI:
-- `*.extension.toml` — theme app extension manifest (filename mandated by the platform) (`target = "section"` & `target = "head"`).
-- `blocks/oim-player-embed.liquid` — App Embed block injecting `<script src="..." defer></script>` once per storefront (configurable URL, defaults to `https://cdn.oim.media/player/v1/oim-player.js`, so relative `vendor/` assets like `lottie_light-5.13.0.js` resolve cleanly without hitting the platform's flat `assets/` restriction).
-- `blocks/oim-banner.liquid` — Drag-and-drop Theme Editor banner block.
-- `blocks/oim-product-card.liquid` — Drag-and-drop Theme Editor product card block usable inside PDP / Featured Product templates.
-- `locales/en.default.json` & `locales/es.json` — Schema editor translations.
 
 ---
 
