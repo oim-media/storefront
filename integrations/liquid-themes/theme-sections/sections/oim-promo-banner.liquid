@@ -1,16 +1,11 @@
 {% comment %}
   Copyright (c) 2026 Xue Studios LLC
   SPDX-License-Identifier: Apache-2.0
-  Drop-in OS 2.0 Hero Section powered by OIM (.oim.png).
-  IMPORTANT: Use embed.oim.media URLs or Content > Files URLs; NEVER apply | image_url resize filters.
+  Drop-in OS 2.0 Mid-Page Promo Banner powered by OIM (.oim.png).
 {% endcomment %}
 
-{% unless request.design_mode and section.settings.player_script_url == blank %}
-  <script src="{{ section.settings.player_script_url }}" defer></script>
-{% endunless %}
-
 <section
-  class="oim-shopify-hero"
+  class="oim-liquid-promo"
   style="
     width: 100%;
     max-width: {{ section.settings.max_width }}px;
@@ -20,12 +15,11 @@
 >
   <div
     style="
-      position: relative;
       width: 100%;
       aspect-ratio: {{ section.settings.aspect_ratio }};
       border-radius: {{ section.settings.border_radius }}px;
       overflow: hidden;
-      background: #141311;
+      background: #181715;
     "
   >
     {% if section.settings.oim_src != blank %}
@@ -38,40 +32,15 @@
         alt="{{ section.settings.alt_text | escape }}"
         style="display:block;width:100%;height:auto;aspect-ratio:{{ section.settings.aspect_ratio }};"
       ></oim-player>
-    {% else %}
-      <div style="display:grid;place-items:center;height:100%;color:#d4d4d8;padding:32px;text-align:center;">
-        <p>Configure an unmodified <code>.oim.png</code> URL (OIM Studio Embed or Content → Files).</p>
-      </div>
-    {% endif %}
-
-    {% if section.settings.cta_url != blank and section.settings.cta_label != blank %}
-      <a
-        href="{{ section.settings.cta_url }}"
-        style="
-          position:absolute;
-          inset-block-end:18px;
-          inset-inline-end:18px;
-          padding:10px 18px;
-          border-radius:999px;
-          background:rgba(20,19,17,0.85);
-          color:#faf7f2;
-          border:1px solid rgba(255,255,255,0.22);
-          text-decoration:none;
-          font-weight:600;
-          font-size:14px;
-        "
-      >
-        {{ section.settings.cta_label | escape }}
-      </a>
     {% endif %}
   </div>
 </section>
 
 {% schema %}
 {
-  "name": "OIM Hero Banner",
+  "name": "OIM Promo Banner",
   "tag": "section",
-  "class": "section-oim-hero",
+  "class": "section-oim-promo",
   "settings": [
     {
       "type": "url",
@@ -80,15 +49,9 @@
     },
     {
       "type": "text",
-      "id": "player_script_url",
-      "label": "OIM Player Script URL",
-      "default": "https://cdn.oim.media/player/v1/oim-player.js"
-    },
-    {
-      "type": "text",
       "id": "aspect_ratio",
       "label": "Canvas aspect ratio",
-      "default": "1920 / 900"
+      "default": "1920 / 760"
     },
     {
       "type": "text",
@@ -105,17 +68,7 @@
       "type": "text",
       "id": "alt_text",
       "label": "Accessible description",
-      "default": "Interactive KOVA storefront banner"
-    },
-    {
-      "type": "url",
-      "id": "cta_url",
-      "label": "Overlay link URL"
-    },
-    {
-      "type": "text",
-      "id": "cta_label",
-      "label": "Overlay link label"
+      "default": "Multilingual editorial promotion"
     },
     {
       "type": "range",
@@ -145,12 +98,12 @@
       "step": 4,
       "unit": "px",
       "label": "Vertical spacing",
-      "default": 20
+      "default": 28
     }
   ],
   "presets": [
     {
-      "name": "OIM Hero Banner"
+      "name": "OIM Promo Banner"
     }
   ]
 }

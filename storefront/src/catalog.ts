@@ -39,10 +39,18 @@ export interface StorefrontProduct {
   pexelsCredit: string;
 }
 
+/** Ad tiles inside the product grid; `after` is how many products precede them. */
+export const AD_TILES = [
+  { id: "ad-shipping", oimSrc: "/oim/ad-shipping.oim.png", after: 3, wide: false, alt: "Free shipping over $80" },
+  { id: "ad-campaign", oimSrc: "/oim/ad-campaign.oim.png", after: 11, wide: true, alt: "Morning rituals: coffee & pantry" },
+  { id: "ad-season", oimSrc: "/oim/ad-season.oim.png", after: 19, wide: false, alt: "Winter edition: home & lighting" },
+] as const;
+
 export const BANNERS = {
   hero: {
     id: "hero-banner",
     oimSrc: "/oim/hero-banner.oim.png",
+    mobileOimSrc: "/oim/hero-banner-mobile.oim.png",
     aspectRatio: "1920 / 900",
     hasLottie: true,
     alt: "KOVA Hero Editorial Banner (.oim.png)",
@@ -50,6 +58,7 @@ export const BANNERS = {
   promo: {
     id: "promo-banner",
     oimSrc: "/oim/promo-banner.oim.png",
+    mobileOimSrc: "/oim/promo-banner-mobile.oim.png",
     aspectRatio: "1920 / 760",
     hasLottie: true,
     alt: "KOVA 10-Language Live Promo Banner (.oim.png)",
