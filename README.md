@@ -13,7 +13,7 @@ A standalone, **10-language e-commerce reference storefront (KOVA)** powered by 
 - **10 embedded languages per file**: `es`, `en`, `fr`, `de`, `it`, `pt`, `ja`, `ko`, `zh`, and `ar` (full RTL `dir="rtl"` UI + Arabic text shaping inside `.oim.png`).
 - **Live Zero-Network Inspector**: switches all 22 mounted `<oim-player>` elements via `el.setLang(lang)` while tracking `performance.getEntriesByType('resource')` (`+0` network requests).
 - **Zero external runtime CDN requests**: bundles `oim-player.js` and `vendor/` (`lottie_light-5.13.0.js`, `oim-generative-*.js`, `oim-patterns-*.js`) locally under `storefront/public/player/`.
-- **Ready for Liquid-based storefront themes**: includes copy-pasteable Liquid sections (`integrations/liquid-themes/theme-sections/`) and a marketplace-ready theme app extension (`integrations/liquid-themes/theme-app-extension/`).
+- **Ready for Liquid-based storefront themes**: includes copy-pasteable Liquid sections (`integrations/liquid-themes/theme-sections/`).
 
 ---
 
