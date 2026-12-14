@@ -2,6 +2,14 @@
 
 A standalone, **10-language e-commerce reference storefront (KOVA)** powered by **22 signed `.oim.png` artworks** (2 editorial banners + 20 products across 5 categories) with embedded **Lottie** animations, cryptographic **ECDSA P-256 + `sha256-idat`** verification, RTL layout support for Arabic, and **zero network calls** when switching languages — plus drop-in Liquid storefront theme sections.
 
+<p align="center">
+  <a href="https://shop.oim.media" target="_blank" rel="noopener noreferrer">
+    <img src="docs/storefront-demo.gif" alt="KOVA OIM Storefront switching languages (ES, EN, FR, JA, Arabic RTL) and Dark mode with zero network requests" width="760" />
+  </a>
+  <br />
+  <sub><em>Live demo at <a href="https://shop.oim.media">shop.oim.media</a> — 10 languages (including RTL Arabic) and Light / Dark themes with zero extra image requests.</em></sub>
+</p>
+
 ---
 
 ## Highlights
