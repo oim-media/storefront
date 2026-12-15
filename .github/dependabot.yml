@@ -1,0 +1,9 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/storefront"
+    schedule:
+      interval: "daily"
+    allow:
+      - dependency-name: "@oim-media/*"
+    open-pull-requests-limit: 5
